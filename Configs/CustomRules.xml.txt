@@ -1,9 +1,14 @@
+# Historical rule examples — not the verified deployed rule 100003.
+# Rule 100002 belongs to an unverified configuration snapshot. Do not deploy as-is.
+# XML transcription errors in the field attribute and closing tag were corrected during repository review; field names, rule relationships and runtime behavior still need validation.
+# See ../TODO.md for recovery and test requirements.
+
 #Custom Rules (`/var/ossec/etc/rules/local_rules.xml`)
 
 <!-- Detect mimikatz.exe execution -->
 <rule id="100002" level="12">
   <if_group>sysmon_event1</if_group>
-  <field name="win.event.data.originalFileName" type:"pcre2">(?i)mimikatz\.exe<field>
+  <field name="win.event.data.originalFileName" type="pcre2">(?i)mimikatz\.exe</field>
   <description>Detected Mimikatz execution</description>
   <group>attack.credential_access, windows, mimikatz,</group>
 </rule>
