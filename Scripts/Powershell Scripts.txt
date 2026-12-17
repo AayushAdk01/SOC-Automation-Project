@@ -1,7 +1,7 @@
 # Historical response script examples — unvalidated; not deployment-ready.
 # Process matching uses the file path, not embedded metadata or an alert-supplied PID.
 # The firewall example is outbound only and does not implement the Wazuh 4.x JSON active-response protocol. Timeout ownership and cleanup need validation.
-# These snippets are separate scripts combined in one text file. Do not run as a single script. See ../TODO.md.
+# These snippets are separate scripts combined in one text file. Do not run as a single script.
 
 #stop-mimikatz.ps1 
 
