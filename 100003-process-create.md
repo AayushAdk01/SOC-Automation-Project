@@ -89,7 +89,6 @@ This test demonstrates one detection and enrichment use case. It does not establ
 
 My next steps are to recover the deployed rule, validate its configuration, test benign events for false positives and document active response validation separately.
 
-[Follow-up checklist](TODO.md)
 
 ## 7. What I learned
 
