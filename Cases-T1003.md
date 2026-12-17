@@ -36,4 +36,4 @@ I classified the original process execution detection as a true positive for the
 
 ## Follow-up
 
-See [detection notes](100003-process-create.md) and [validation checklist](TODO.md). The historical response configuration examples are not proof of the configuration used in this test.
+See [detection notes](100003-process-create.md) for the detection scope and remaining validation requirements. The historical response configuration examples are not proof of the configuration used in this test.
