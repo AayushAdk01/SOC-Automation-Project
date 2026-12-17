@@ -8,7 +8,7 @@ I also explored active response using PowerShell and Windows Firewall. This is a
 
 ## Lab architecture
 
-![SOC automation lab architecture](home-lab-pipeline.png)
+![SOC automation lab architecture](Docs/Workflow%20design.png)
 
 Windows 11 and Sysmon provide endpoint telemetry to Wazuh. For my documented detection, Shuffle receives the relevant alert, extracts the SHA-256 hash, queries VirusTotal and sends an enriched email to the analyst.
 
