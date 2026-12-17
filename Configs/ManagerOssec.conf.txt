@@ -1,3 +1,6 @@
+# Historical manager configuration example — not verified as deployed.
+# Uses rule 100002, not the documented test rule 100003. Executable placement and timeout handling require validation. Do not deploy as-is. See ../TODO.md.
+
 ## Active Response configuration for Wazuh-Manager: /var/ossec/etc/ossec.conf
 
 <!-- Active Response Commands -->
