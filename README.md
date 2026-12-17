@@ -1,173 +1,87 @@
-
 # SOC Automation Home Lab — Wazuh & Shuffle SOAR
 
-## Project Overview
+## Project overview
 
-I built this project while learning how Security Operations Centers (SOCs) use automation to detect, investigate and respond to security events.
+I built this project while learning how a SOC uses automation to detect and investigate security events. I wanted to go beyond collecting logs and understand how a SIEM, SOAR platform and threat intelligence service work together.
 
-My goal was to understand how different security tools communicate with each other and how automation can reduce some of the repetitive tasks performed by SOC analysts.
+I also explored active response using PowerShell and Windows Firewall. This is a controlled learning lab, not a production SOC. The detection, file enrichment and email notification are documented in a completed test; the response prototypes need separate validation.
 
-Instead of only collecting security logs, I wanted to take the process further by creating custom detection rules, enriching alerts with threat intelligence, sending automated notifications and exploring active response capabilities.
+## Lab architecture
 
-All testing was performed in my own controlled lab environment for educational purposes.
+![SOC automation lab architecture](home-lab-pipeline.png)
 
-## Lab Architecture
+Windows 11 and Sysmon provide endpoint telemetry to Wazuh. For my documented detection, Shuffle receives the relevant alert, extracts the SHA-256 hash, queries VirusTotal and sends an enriched email to the analyst.
 
-![SOC Automation Lab Architecture](home-lab-pipeline.png)
+## Technologies
 
-The lab connects a Windows endpoint to Wazuh for security monitoring, Shuffle for workflow automation and VirusTotal for threat intelligence enrichment.
-
-## Tools and Technologies
-
-| Technology | Purpose |
+| Tool | Purpose |
 |---|---|
-| Wazuh 4.7.5 | SIEM, endpoint monitoring and custom detection |
-| Shuffle SOAR | Security workflow automation |
-| Windows 11 | Monitored endpoint and testing environment |
-| Sysmon | Windows process and security telemetry |
-| VirusTotal API | File reputation and threat intelligence |
-| PowerShell | Custom active response scripts |
-| Batch scripting | Launching response scripts |
-| Windows Firewall | Temporary network blocking |
-| MITRE ATT&CK | Mapping detections to known attack techniques |
+| Wazuh 4.7.5 | Endpoint monitoring and custom detection |
+| Windows 11 and Sysmon | Process creation telemetry |
+| Shuffle SOAR | Alert processing and automation |
+| VirusTotal API | File reputation enrichment |
+| PowerShell and batch scripting | Active response prototypes |
+| Windows Firewall | Experimental temporary outbound blocking |
+| MITRE ATT&CK | Detection technique mapping |
 
-## What I Worked On
+## What I worked on
 
-### 1. Endpoint Monitoring and Custom Detection
+### Custom detection
 
-I configured a Windows endpoint to generate process creation events using Sysmon and forward them to the Wazuh manager.
+I worked on a custom Wazuh rule to identify the execution of Mimikatz, a tool associated with credential dumping. In my documented test, rule 100003 matched Sysmon's OriginalFileName metadata, generated a level 12 alert and mapped to MITRE ATT&CK T1003.
 
-I then worked on custom detection rules to identify the execution of Mimikatz, a tool associated with credential dumping.
+I learned that a filename is not enough to identify malicious activity. Embedded metadata and file hashes provide additional context, but the detection does not prove that credential dumping succeeded.
 
-My documented detection, rule 100003, uses the OriginalFileName field from Sysmon process creation events rather than relying only on the executable's current filename.
+[Detection documentation](100003-process-create.md)
 
-The rule generates a level 12 alert and maps the detection to MITRE ATT&CK technique T1003 — OS Credential Dumping.
+### Automation and threat intelligence
 
-While working on this detection, I learned why relying only on filenames is not enough and why additional process information and file hashes are useful during an investigation.
+I integrated Wazuh with Shuffle to receive the selected rule's alerts, extract SHA-256 from the Sysmon hash string, query VirusTotal and send an email with host, user, hash and reputation findings.
 
-[Custom detection documentation](100003-process-create.md)
+![Shuffle workflow](Docs/Shuffel%20Workflow.png)
 
-### 2. Security Automation with Shuffle SOAR
+### Investigation and test results
 
-I integrated Wazuh with Shuffle to automate parts of the alert investigation process.
+On September 30, 2026, I performed an authorized test in my isolated Windows lab.
 
-For my documented process detection, the workflow:
-
-- Receives the relevant Wazuh alert.
-- Extracts the SHA-256 file hash from Sysmon telemetry.
-- Queries the VirusTotal API for a file reputation report.
-- Collects the threat intelligence results.
-- Sends an enriched email notification to the analyst.
-
-This helped me understand how SOAR can collect relevant information automatically before an analyst begins investigating an alert.
-
-![Shuffle Automation Workflow](Docs/Shuffel%20Workflow.png)
-
-### 3. Threat Intelligence Integration
-
-I integrated VirusTotal to enrich security alerts with additional information.
-
-During my documented Mimikatz detection test, VirusTotal returned a file report containing 16 malicious detections and a reputation score of -118.
-
-I used this information alongside the original Wazuh alert to understand the activity rather than treating the reputation score as the only evidence.
-
-I also explored IP reputation checks for suspicious network connections. Further end-to-end validation of this workflow is needed.
-
-### 4. Active Response
-
-I worked on custom PowerShell and batch scripts to explore how Wazuh can respond to detected security events.
-
-The response configurations include:
-
-- Terminating processes associated with Mimikatz.
-- Creating temporary outbound Windows Firewall blocking rules.
-- Removing temporary firewall rules after 10 minutes.
-- Exploring analyst-initiated response through email.
-
-The response scripts and configuration examples are included in this repository.
-
-These are learning-stage implementations. I still need to improve how the scripts receive alert information and document separate tests for successful containment and firewall rule removal.
-
-[Response scripts](Scripts/Powershell%20Scripts.txt)
-
-## Detection and Investigation Case Study
-
-On September 30, 2026, I performed an authorized Mimikatz execution test on my isolated Windows lab endpoint.
-
-### Investigation Results
-
-| Field | Observation |
+| Evidence | Result |
 |---|---|
-| Detection rule | 100003 |
-| Alert level | 12 |
-| Detection source | Sysmon process creation |
-| MITRE ATT&CK | T1003 — OS Credential Dumping |
-| Threat intelligence | VirusTotal file report |
-| Malicious detections | 16 |
-| Reputation score | -118 |
-| Notification | Analyst email received |
-| Final assessment | True positive — authorized lab test |
+| Wazuh rule | 100003, level 12 |
+| MITRE ATT&CK | T1003 |
+| VirusTotal report | 16 malicious detections; reputation score -118 |
+| Analyst notification | Received |
+| Assessment | True positive for test binary execution |
 | Containment | Not performed in this case |
 
-During the investigation, I also examined a process access alert.
+I also reviewed a process access alert and identified that PowerShell had opened a handle to the test process, not that the test process had accessed LSASS. This helped me understand why reviewing the actual event fields matters before concluding that an attack succeeded.
 
-Initially, the event could appear related to credential dumping. After reviewing the available process information, I identified that PowerShell was opening a handle to the test process rather than the test process accessing LSASS.
+[Full case report](Cases-T1003.md)
 
-This helped me understand the importance of examining individual event fields before reaching a conclusion.
+### Active response exploration
 
-The detection confirmed the execution of the test binary. It did not establish successful credential dumping.
+I explored custom response scripts for process termination, IP reputation checks, temporary outbound firewall blocking and analyst-initiated response. The published response configurations and scripts are historical learning examples, not verified final deployment files. The rule IDs differ from the documented detection, and the scripts need input handling, target identification and timeout validation. I have not established end-to-end containment or IP blocking from the documented case.
 
-[Full investigation report](Cases-T1003.md)
+## Project evidence
 
-## Project Evidence
-
-| Evidence | Documentation |
+| Item | Link |
 |---|---|
-| Lab architecture | [Network diagram](home-lab-pipeline.png) |
-| Wazuh alert | [Detection screenshot](Docs/alert%20in%20wazuh%20manager.png) |
-| Shuffle automation | [Workflow screenshot](Docs/Shuffel%20Workflow.png) |
-| Analyst notification | [Email screenshot](Docs/alert%20via%20email.png) |
-| Active response | [Email response screenshot](Docs/Active%20Response%20via%20Email.png) |
-| Case management | [TheHive screenshot](Docs/Alerts%20in%20TheHive.png) |
-| Configuration examples | [Wazuh configurations](Configs/) |
-| Response scripts | [PowerShell and batch scripts](Scripts/) |
+| Lab architecture | [Diagram](home-lab-pipeline.png) |
+| Wazuh alert | [Screenshot](Docs/alert%20in%20wazuh%20manager.png) |
+| Shuffle workflow | [Screenshot](Docs/Shuffel%20Workflow.png) |
+| Analyst email | [Screenshot](Docs/alert%20via%20email.png) |
+| Active response exploration | [Email response screenshot](Docs/Active%20Response%20via%20Email.png) |
+| Case management exploration | [TheHive screenshot](Docs/Alerts%20in%20TheHive.png) |
+| Historical configuration examples | [Configs](Configs/) |
+| Historical response scripts | [Scripts](Scripts/) |
 
-## What I Learned
+## What I learned
 
-Before building this project, I understood the basic purpose of SIEM and SOAR tools, but I wanted to see how they actually work together.
+This project helped me understand how endpoint logs become security alerts and how SOAR can reduce repetitive enrichment tasks. I also learned to separate a detection from a confirmed compromise, review process relationships and make a response decision based on evidence.
 
-Working on this lab helped me understand:
+I still need to improve detection tuning, validate the response scripts and document additional use cases.
 
-- How endpoint telemetry reaches a SIEM.
-- How custom detection rules generate security alerts.
-- How SOAR workflows process and enrich alerts.
-- How file hashes can support threat investigations.
-- How automated notifications can assist SOC analysts.
-- How active response scripts can support containment.
-- Why an alert is not always proof of a successful attack.
-- Why reviewing evidence is important before escalating or responding to an incident.
+## Status and next steps
 
-One of my biggest learnings was understanding the difference between detecting a suspicious process and proving that the process successfully performed a malicious action.
+The documented process detection, file reputation enrichment and email notification are complete for the authorized test. Active response and IP reputation workflows remain learning-stage prototypes requiring separate verification.
 
-## Limitations and Future Improvements
-
-This is a student learning project, not a production SOC implementation.
-
-Some areas I would like to improve are:
-
-- Validate and standardize the exported Wazuh configuration files.
-- Improve process identification in the active response scripts.
-- Complete end-to-end IP reputation and blocking tests.
-- Verify firewall rule creation and removal.
-- Expand detection coverage beyond a single process-based use case.
-- Improve false-positive handling and detection tuning.
-- Document case management integration in more detail.
-- Add separate test evidence for each active response workflow.
-
-## Project Status
-
-The process detection, file reputation enrichment and automated email notification workflow have been tested and documented.
-
-I have also explored additional response automation capabilities that require further validation and improvement.
-
-I built this project as part of my hands-on learning toward becoming a SOC analyst, and I plan to continue improving it as I gain more experience in security operations, detection engineering and incident response.
+I have recorded the configuration discrepancies, technical limitations and planned validation work in my [follow-up checklist](TODO.md). I intend to use these findings to improve the next iteration of my lab.
