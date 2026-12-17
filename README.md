@@ -84,4 +84,4 @@ I still need to improve detection tuning, validate the response scripts and docu
 
 The documented process detection, file reputation enrichment and email notification are complete for the authorized test. Active response and IP reputation workflows remain learning-stage prototypes requiring separate verification.
 
-I have recorded the configuration discrepancies, technical limitations and planned validation work in my [follow-up checklist](TODO.md). I intend to use these findings to improve the next iteration of my lab.
+I plan to recover the final deployed configuration, expand detection testing and validate the active response workflows in a future iteration of my lab.
