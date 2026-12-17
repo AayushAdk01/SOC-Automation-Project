@@ -1,3 +1,6 @@
+# Historical agent configuration example — not verified as deployed.
+# Rule IDs, placement of command definitions and active-response settings require version-specific validation. Do not deploy as-is. See ../TODO.md.
+
 #Active-Response configuration for Wazuh-agent windows endpoing : ossec-agent/ossec.conf
 
 <active-response>
