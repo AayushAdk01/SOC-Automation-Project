@@ -10,12 +10,16 @@ Shuffle Cloud receives **only** rule 100003 (not every alert). A regex pulls the
 
 ## Why OriginalFileName
 
-The path and the file name can be changed. `OriginalFileName` is a name stored inside the file. A hash still identifies the file if that name is changed too. Name-only rules are lab scaffolding, not the whole detection.
+The path and the file name can be changed. `OriginalFileName` is a name stored inside the file. A hash can identify identical file contents after a filesystem rename, but modifying embedded metadata changes the file hash. Neither metadata nor hashes alone prove malicious behavior. Name-only rules are lab scaffolding, not the whole detection.
 
 ## Close note
 
-On 30 September 2026 at 14:27 UTC, user Employee1 on DESKTOP-IL14NGD started the test binary from PowerShell. Rule 100003, level 12, matched OriginalFileName and tagged T1003. Child PID 8240, parent PID 10948 (`powershell.exe`). A second alert was PowerShell opening a handle to that new process, not a process opening `lsass.exe`. VirusTotal returned a file report for the SHA256. Authorized lab test. True positive, no containment, closed.
+On 30 September 2026 at 14:27 UTC, user Employee1 on DESKTOP-IL14NGD started the test binary from PowerShell. Rule 100003, level 12, matched OriginalFileName and tagged T1003. Child PID 8240, parent PID 10948 (`powershell.exe`). A second alert was PowerShell opening a handle to that new process, not a process opening `lsass.exe`. VirusTotal returned a file report for the SHA256. Authorized lab test. True positive for execution of the test binary; successful credential dumping was not established. No containment was performed; case closed.
 
 ## Not in this repo
 
 Webhook URLs, API keys, and VM passwords are not stored here.
+
+## Configuration scope
+
+The historical examples in [Configs](Configs/) refer to rule 100002. The exact deployed rule 100003 has not been recovered into this repository. See [TODO](TODO.md) for the remaining validation work.
